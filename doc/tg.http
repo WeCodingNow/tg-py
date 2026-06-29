@@ -1,0 +1,14 @@
+@token = {{$dotenv TG_BOT_TOKEN}}
+@chat_id = {{$dotenv TG_CHAT_ID}}
+
+@bot_api = https://api.telegram.org/bot{{token}}
+
+### Send message
+
+POST {{bot_api}}/sendMessage
+Content-Type: application/json
+
+{
+    "text": "foo",
+    "chat_id": "{{chat_id}}"
+}

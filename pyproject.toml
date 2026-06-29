@@ -1,0 +1,15 @@
+[project]
+name = "tg-py"
+version = "0.1.0"
+description = "Telegram client"
+readme = "README.md"
+authors = [{ name = "Alexey Andreev", email = "al.andreev@corp.mail.ru" }]
+requires-python = ">=3.14"
+dependencies = ["click>=8.4.2", 'requests[socks] >= 2.32']
+
+[build-system]
+requires = ["uv_build>=0.9.7,<0.10.0"]
+build-backend = "uv_build"
+
+[project.scripts]
+tg = "tg_py.cli:cli"
