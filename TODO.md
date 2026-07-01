@@ -10,7 +10,9 @@ When a task's DoD is met, check it off (`- [x]`) and move it under **DONE**.
 
 ## TODO
 
-- [ ] **Add interactive input mode**
+## DONE
+
+- [x] **Add interactive input mode**
   - Running `tg` with no message argument prompts the user instead of erroring.
   - The user can choose between a set of predefined options to send, or enter
     freeform text as a reply.
