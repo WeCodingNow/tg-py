@@ -9,6 +9,26 @@ from tg_py.api import TelegramAPI
 TOKEN = "testtoken123"
 CHAT_ID = "99999"
 SEND_URL = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
+UPDATES_URL = f"https://api.telegram.org/bot{TOKEN}/getUpdates"
+ANSWER_CQ_URL = f"https://api.telegram.org/bot{TOKEN}/answerCallbackQuery"
+
+
+def _cq_update(update_id: int, data: str, cq_id: str = "cq1") -> dict:
+    return {
+        "update_id": update_id,
+        "callback_query": {
+            "id": cq_id,
+            "data": data,
+            "message": {"message_id": 42, "chat": {"id": int(CHAT_ID)}},
+        },
+    }
+
+
+def _msg_update(update_id: int, text: str) -> dict:
+    return {
+        "update_id": update_id,
+        "message": {"message_id": 43, "text": text, "chat": {"id": int(CHAT_ID)}},
+    }
 
 
 @responses.activate
@@ -50,3 +70,67 @@ def test_send_message_with_proxy_configured():
     responses.add(responses.POST, SEND_URL, json={"ok": True}, status=200)
     TelegramAPI(token=TOKEN, chat_id=CHAT_ID, proxy="socks5h://localhost:3128").send_message("hi")
     assert len(responses.calls) == 1
+
+
+@responses.activate
+def test_send_message_with_keyboard_payload():
+    responses.add(responses.POST, SEND_URL, json={"ok": True, "result": {"message_id": 1}})
+    api = TelegramAPI(token=TOKEN, chat_id=CHAT_ID)
+    api.send_message_with_keyboard("Pick one", ["A", "B"])
+    payload = json.loads(responses.calls[0].request.body)
+    assert payload["text"] == "Pick one"
+    assert payload["chat_id"] == CHAT_ID
+    buttons = payload["reply_markup"]["inline_keyboard"]
+    assert buttons == [[{"text": "A", "callback_data": "A"}], [{"text": "B", "callback_data": "B"}]]
+
+
+@responses.activate
+def test_poll_for_answer_via_callback_query():
+    responses.add(responses.GET, UPDATES_URL, json={"ok": True, "result": []})
+    responses.add(responses.GET, UPDATES_URL, json={"ok": True, "result": [_cq_update(100, "Do stuff 1")]})
+    responses.add(responses.POST, ANSWER_CQ_URL, json={"ok": True})
+
+    result = TelegramAPI(token=TOKEN, chat_id=CHAT_ID).poll_for_answer(choices=["Do stuff 1", "Do stuff 2"])
+    assert result == "Do stuff 1"
+
+
+@responses.activate
+def test_poll_for_answer_via_text_message():
+    responses.add(responses.GET, UPDATES_URL, json={"ok": True, "result": []})
+    responses.add(responses.GET, UPDATES_URL, json={"ok": True, "result": [_msg_update(100, "Do stuff 2")]})
+
+    result = TelegramAPI(token=TOKEN, chat_id=CHAT_ID).poll_for_answer(choices=["Do stuff 1", "Do stuff 2"])
+    assert result == "Do stuff 2"
+
+
+@responses.activate
+def test_poll_for_answer_strict_ignores_freeform_then_accepts_choice():
+    responses.add(responses.GET, UPDATES_URL, json={"ok": True, "result": []})
+    responses.add(responses.GET, UPDATES_URL, json={"ok": True, "result": [_msg_update(100, "something else")]})
+    responses.add(responses.GET, UPDATES_URL, json={"ok": True, "result": [_msg_update(101, "Do stuff 1")]})
+
+    result = TelegramAPI(token=TOKEN, chat_id=CHAT_ID).poll_for_answer(
+        choices=["Do stuff 1", "Do stuff 2"], strict=True
+    )
+    assert result == "Do stuff 1"
+
+
+@responses.activate
+def test_poll_for_answer_non_strict_accepts_freeform():
+    responses.add(responses.GET, UPDATES_URL, json={"ok": True, "result": []})
+    responses.add(responses.GET, UPDATES_URL, json={"ok": True, "result": [_msg_update(100, "freeform answer")]})
+
+    result = TelegramAPI(token=TOKEN, chat_id=CHAT_ID).poll_for_answer(
+        choices=["A", "B"], strict=False
+    )
+    assert result == "freeform answer"
+
+
+@responses.activate
+def test_poll_for_answer_drains_old_updates():
+    responses.add(responses.GET, UPDATES_URL, json={"ok": True, "result": [_msg_update(50, "stale")]})
+    responses.add(responses.GET, UPDATES_URL, json={"ok": True, "result": [_msg_update(51, "fresh")]})
+
+    result = TelegramAPI(token=TOKEN, chat_id=CHAT_ID).poll_for_answer()
+    assert result == "fresh"
+
