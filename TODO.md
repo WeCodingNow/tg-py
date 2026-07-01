@@ -16,11 +16,11 @@ When a task's DoD is met, check it off (`- [x]`) and move it under **DONE**.
     freeform text as a reply.
   - The selected option or freeform text is sent via `TelegramAPI.send_message`.
 
-- [ ] **Add integration tests**
+## DONE
+
+- [x] **Add integration tests**
   - Tests for basic send message capability.
   - Tests for configurable proxy.
-
-## DONE
 
 - [x] **Make the SOCKS5 proxy configurable**
   - The proxy is no longer hardcoded in `api.py` (currently `PROXY = "localhost:3128"`).
