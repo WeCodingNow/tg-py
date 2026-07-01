@@ -71,15 +71,18 @@ around.
 
 ### Testing strategy
 
-Two layers that do not mix:
+All tests run with `uv run pytest`. There are no real network calls and no
+Docker containers; the Bot API is simulated with HTTP mocks.
 
-- **Unit tests** live with the code and run with `uv run pytest`. They exercise
-  pure logic with no external services (no real network, no live Bot API).
-- **Integration tests** are written in **Python with `pytest`** and use the
-  **`docker` Python library** to start real dependency containers (no mocks),
-  then drive the **built artifact** — the installed `tg` command — black-box, as
-  a user would. They live under `integration/` (uv-managed) and run with
-  `uv run pytest integration/`.
+- **Unit tests** test pure logic (argument parsing, URL construction, response
+  handling) with no I/O.
+- **HTTP-level tests** exercise `TelegramAPI` and the `tg` CLI end-to-end
+  against a fake Bot API endpoint. The preferred library is
+  [`responses`](https://github.com/getsentry/responses) — it intercepts calls
+  at the `requests` adapter layer with no server process required. When
+  black-box CLI testing (spawning the real `tg` process) is needed,
+  [`pytest-httpserver`](https://pytest-httpserver.readthedocs.io/) spins up a
+  real local TCP server and works with any HTTP client.
 
 Neither layer exists yet; standing them up is on the backlog (`TODO.md`).
 
