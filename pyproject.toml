@@ -1,6 +1,6 @@
 [project]
 name = "tg-py"
-version = "0.2.0"
+version = "0.3.0"
 description = "Telegram client"
 readme = "README.md"
 authors = [{ name = "Alexey Andreev", email = "al.andreev@corp.mail.ru" }]

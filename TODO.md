@@ -21,6 +21,15 @@ When a task's DoD is met, check it off (`- [x]`) and move it under **DONE**.
 
 ## DONE
 
+- [x] **Remove `setup_tg_client`**
+  - `setup_tg_client()` is gone — it duplicated `TelegramAPI.__init__` and
+    baked env-var resolution into the library instead of leaving it to the
+    call site.
+  - `Choices` and `Answer` now require an explicit `client: TelegramAPI`
+    instead of falling back to env vars when none is given.
+  - Consumers (the `tg` CLI, `cc-tg-hook`) resolve `TG_BOT_TOKEN`/
+    `TG_CHAT_ID`/`TG_PROXY` themselves and construct `TelegramAPI` directly.
+
 - [x] **Add `parse_mode` and message truncation to `TelegramAPI`**
   - `send_message` and `send_message_with_keyboard` accept an optional
     `parse_mode` keyword arg, sent through to the Bot API when set.

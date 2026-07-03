@@ -70,10 +70,16 @@ api.send_message("hello from python")
 For interactive prompts, use the higher-level helpers:
 
 ```python
-from tg_py import Choices, Answer, setup_tg_client
+import os
 
-# setup_tg_client() reads TG_BOT_TOKEN / TG_CHAT_ID / TG_PROXY from env
-client = setup_tg_client()
+from tg_py import Answer, Choices
+from tg_py.api import TelegramAPI
+
+client = TelegramAPI(
+    token=os.environ["TG_BOT_TOKEN"],
+    chat_id=os.environ["TG_CHAT_ID"],
+    proxy=os.environ.get("TG_PROXY"),
+)
 
 # Send inline keyboard buttons, block until the user clicks one
 choice = Choices(
