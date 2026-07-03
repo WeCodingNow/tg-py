@@ -61,11 +61,19 @@ around.
 
 ### Commands
 
+Use `just` for all development tasks (`just` with no args lists available targets):
+
+```bash
+just lint    # ruff check
+just fmt     # ruff format
+```
+
+Direct commands (for reference):
+
 ```bash
 # setup:            uv sync
 # run:              uv run tg <args>
 # unit tests:       uv run pytest
-# lint / format:    uv run ruff check  ·  uv run ruff format   (suggested)
 # buildable check:  uv sync resolves and `import tg_py` succeeds
 ```
 
@@ -174,6 +182,7 @@ Each commit must stand on its own:
 ### Working rhythm
 
 - Read the **Project context** above before changing code.
+- Use `just` to run lint and format tasks — `just lint` and `just fmt`.
 - Track work in `TODO.md`; give each task a DoD and check it off only when met.
 - When a decision isn't settled by this doc, ask rather than guess; when it is,
   proceed without asking.
