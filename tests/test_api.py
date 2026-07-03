@@ -49,6 +49,31 @@ def test_send_message_payload():
 
 
 @responses.activate
+def test_send_message_omits_parse_mode_by_default():
+    responses.add(responses.POST, SEND_URL, json={"ok": True}, status=200)
+    TelegramAPI(token=TOKEN, chat_id=CHAT_ID).send_message("hello world")
+    payload = json.loads(responses.calls[0].request.body)
+    assert "parse_mode" not in payload
+
+
+@responses.activate
+def test_send_message_sets_parse_mode_when_given():
+    responses.add(responses.POST, SEND_URL, json={"ok": True}, status=200)
+    TelegramAPI(token=TOKEN, chat_id=CHAT_ID).send_message("<b>hi</b>", parse_mode="HTML")
+    payload = json.loads(responses.calls[0].request.body)
+    assert payload["parse_mode"] == "HTML"
+
+
+@responses.activate
+def test_send_message_truncates_long_text():
+    responses.add(responses.POST, SEND_URL, json={"ok": True}, status=200)
+    long_msg = "x" * (TelegramAPI.MAX_MESSAGE_LENGTH + 500)
+    TelegramAPI(token=TOKEN, chat_id=CHAT_ID).send_message(long_msg)
+    payload = json.loads(responses.calls[0].request.body)
+    assert len(payload["text"]) == TelegramAPI.MAX_MESSAGE_LENGTH
+
+
+@responses.activate
 def test_send_message_raises_on_http_error():
     responses.add(responses.POST, SEND_URL, json={"ok": False}, status=400)
     with pytest.raises(requests.HTTPError):
@@ -80,8 +105,28 @@ def test_send_message_with_keyboard_payload():
     payload = json.loads(responses.calls[0].request.body)
     assert payload["text"] == "Pick one"
     assert payload["chat_id"] == CHAT_ID
+    assert "parse_mode" not in payload
     buttons = payload["reply_markup"]["inline_keyboard"]
     assert buttons == [[{"text": "A", "callback_data": "A"}], [{"text": "B", "callback_data": "B"}]]
+
+
+@responses.activate
+def test_send_message_with_keyboard_sets_parse_mode_when_given():
+    responses.add(responses.POST, SEND_URL, json={"ok": True, "result": {"message_id": 1}})
+    api = TelegramAPI(token=TOKEN, chat_id=CHAT_ID)
+    api.send_message_with_keyboard("<b>Pick one</b>", ["A", "B"], parse_mode="HTML")
+    payload = json.loads(responses.calls[0].request.body)
+    assert payload["parse_mode"] == "HTML"
+
+
+@responses.activate
+def test_send_message_with_keyboard_truncates_long_text():
+    responses.add(responses.POST, SEND_URL, json={"ok": True, "result": {"message_id": 1}})
+    api = TelegramAPI(token=TOKEN, chat_id=CHAT_ID)
+    long_msg = "x" * (TelegramAPI.MAX_MESSAGE_LENGTH + 500)
+    api.send_message_with_keyboard(long_msg, ["A", "B"])
+    payload = json.loads(responses.calls[0].request.body)
+    assert len(payload["text"]) == TelegramAPI.MAX_MESSAGE_LENGTH
 
 
 @responses.activate

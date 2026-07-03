@@ -21,6 +21,14 @@ When a task's DoD is met, check it off (`- [x]`) and move it under **DONE**.
 
 ## DONE
 
+- [x] **Add `parse_mode` and message truncation to `TelegramAPI`**
+  - `send_message` and `send_message_with_keyboard` accept an optional
+    `parse_mode` keyword arg, sent through to the Bot API when set.
+  - Both methods truncate outgoing text to `TelegramAPI.MAX_MESSAGE_LENGTH`
+    (4000 chars) so callers can't hit Telegram's 4096-char hard limit.
+  - Existing plain-text callers (the `tg` CLI) are unaffected — `parse_mode`
+    defaults to unset.
+
 - [x] **Add interactive input mode**
   - Running `tg` with no message argument prompts the user instead of erroring.
   - The user can choose between a set of predefined options to send, or enter

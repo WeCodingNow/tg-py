@@ -4,6 +4,9 @@ API = "https://api.telegram.org/bot"
 
 
 class TelegramAPI:
+    # Telegram's hard cap is 4096 chars; keep a safety margin.
+    MAX_MESSAGE_LENGTH = 4000
+
     def __init__(
         self,
         token: str,
@@ -14,19 +17,31 @@ class TelegramAPI:
         self._chat_id = chat_id
         self._proxies = {"https": proxy} if proxy else None
 
-    def send_message(self, msg: str) -> None:
+    def send_message(self, msg: str, *, parse_mode: str | None = None) -> None:
+        payload: dict = {"text": msg[: self.MAX_MESSAGE_LENGTH], "chat_id": self._chat_id}
+        if parse_mode:
+            payload["parse_mode"] = parse_mode
         res = requests.post(
             f"{self._url}/sendMessage",
-            json={"text": msg, "chat_id": self._chat_id},
+            json=payload,
             proxies=self._proxies,
         )
         res.raise_for_status()
 
-    def send_message_with_keyboard(self, msg: str, choices: list[str]) -> int:
+    def send_message_with_keyboard(
+        self, msg: str, choices: list[str], *, parse_mode: str | None = None
+    ) -> int:
         keyboard = {"inline_keyboard": [[{"text": c, "callback_data": c}] for c in choices]}
+        payload: dict = {
+            "text": msg[: self.MAX_MESSAGE_LENGTH],
+            "chat_id": self._chat_id,
+            "reply_markup": keyboard,
+        }
+        if parse_mode:
+            payload["parse_mode"] = parse_mode
         res = requests.post(
             f"{self._url}/sendMessage",
-            json={"text": msg, "chat_id": self._chat_id, "reply_markup": keyboard},
+            json=payload,
             proxies=self._proxies,
         )
         res.raise_for_status()
