@@ -16,4 +16,4 @@ tg = "tg_py.cli:cli"
 
 [dependency-groups]
 test = ["pytest>=8", "responses>=0.25"]
-dev = ["ruff>=0.15.20"]
+dev = ["pyright>=1.1.406", "ruff>=0.15.20"]

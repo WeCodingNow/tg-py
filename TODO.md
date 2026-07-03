@@ -10,6 +10,15 @@ When a task's DoD is met, check it off (`- [x]`) and move it under **DONE**.
 
 ## TODO
 
+- [ ] **Sync the `test` dependency group by default** — `uv sync` only
+  installs the `dev` group by default, so `pytest`/`responses` aren't
+  installed unless `uv sync --group test` is run explicitly, which makes
+  `uv run pytest` fail out of the box.
+  - `uv sync` with no flags installs both `dev` and `test` groups (e.g. via
+    `[tool.uv] default-groups`), or the two groups are merged.
+  - `uv run pytest` and a whole-repo `pyright` pass (including `tests/`)
+    both work immediately after a fresh `uv sync`.
+
 ## DONE
 
 - [x] **Add interactive input mode**
