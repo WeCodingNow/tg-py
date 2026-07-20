@@ -6,6 +6,7 @@ API = "https://api.telegram.org/bot"
 class TelegramAPI:
     # Telegram's hard cap is 4096 chars; keep a safety margin.
     MAX_MESSAGE_LENGTH = 4000
+    REQUEST_TIMEOUT_SECONDS = 10
 
     def __init__(
         self,
@@ -25,6 +26,7 @@ class TelegramAPI:
             f"{self._url}/sendMessage",
             json=payload,
             proxies=self._proxies,
+            timeout=self.REQUEST_TIMEOUT_SECONDS,
         )
         res.raise_for_status()
 
@@ -43,6 +45,7 @@ class TelegramAPI:
             f"{self._url}/sendMessage",
             json=payload,
             proxies=self._proxies,
+            timeout=self.REQUEST_TIMEOUT_SECONDS,
         )
         res.raise_for_status()
         return res.json()["result"]["message_id"]
@@ -65,6 +68,7 @@ class TelegramAPI:
             f"{self._url}/answerCallbackQuery",
             json={"callback_query_id": callback_query_id},
             proxies=self._proxies,
+            timeout=self.REQUEST_TIMEOUT_SECONDS,
         )
         res.raise_for_status()
 

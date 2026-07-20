@@ -1,4 +1,5 @@
 import json
+from unittest.mock import patch
 
 import pytest
 import requests
@@ -178,4 +179,23 @@ def test_poll_for_answer_drains_old_updates():
 
     result = TelegramAPI(token=TOKEN, chat_id=CHAT_ID).poll_for_answer()
     assert result == "fresh"
+
+
+@patch("tg_py.api.requests.post")
+def test_send_message_passes_request_timeout(mock_post):
+    TelegramAPI(token=TOKEN, chat_id=CHAT_ID).send_message("hi")
+    assert mock_post.call_args.kwargs["timeout"] == TelegramAPI.REQUEST_TIMEOUT_SECONDS
+
+
+@patch("tg_py.api.requests.post")
+def test_send_message_with_keyboard_passes_request_timeout(mock_post):
+    mock_post.return_value.json.return_value = {"result": {"message_id": 1}}
+    TelegramAPI(token=TOKEN, chat_id=CHAT_ID).send_message_with_keyboard("Pick one", ["A", "B"])
+    assert mock_post.call_args.kwargs["timeout"] == TelegramAPI.REQUEST_TIMEOUT_SECONDS
+
+
+@patch("tg_py.api.requests.post")
+def test_answer_callback_query_passes_request_timeout(mock_post):
+    TelegramAPI(token=TOKEN, chat_id=CHAT_ID).answer_callback_query("cq1")
+    assert mock_post.call_args.kwargs["timeout"] == TelegramAPI.REQUEST_TIMEOUT_SECONDS
 
